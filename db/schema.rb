@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_15_125127) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_29_230929) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1393,6 +1393,21 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_15_125127) do
     t.index ["source_provider"], name: "index_data_imports_on_source_provider"
   end
 
+  create_table "deals", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "funnel_stage_id", null: false
+    t.bigint "contact_id", null: false
+    t.bigint "assignee_id"
+    t.string "title", null: false
+    t.decimal "value", precision: 12, scale: 2
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_deals_on_account_id"
+    t.index ["assignee_id"], name: "index_deals_on_assignee_id"
+    t.index ["contact_id"], name: "index_deals_on_contact_id"
+    t.index ["funnel_stage_id", "updated_at"], name: "index_deals_on_funnel_stage_id_and_updated_at"
+  end
+
   create_table "email_templates", force: :cascade do |t|
     t.string "name", null: false
     t.text "body", null: false
@@ -1414,6 +1429,25 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_15_125127) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "funnel_stages", force: :cascade do |t|
+    t.bigint "funnel_id", null: false
+    t.string "name", null: false
+    t.string "color", null: false
+    t.integer "stage_type", default: 0, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["funnel_id", "position"], name: "index_funnel_stages_on_funnel_id_and_position"
+  end
+
+  create_table "funnels", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "name"], name: "index_funnels_on_account_id_and_name", unique: true
   end
 
   create_table "inbox_assignment_policies", force: :cascade do |t|

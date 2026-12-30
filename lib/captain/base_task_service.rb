@@ -1,6 +1,7 @@
 class Captain::BaseTaskService
   include Integrations::LlmInstrumentation
   include Captain::ToolInstrumentation
+  include Captain::CustomEndpointModel
   include Llm::ExceptionTrackable
 
   # Sized for a 128,000-token context window
@@ -57,6 +58,7 @@ class Captain::BaseTaskService
   end
 
   def resolved_model(model:, feature:)
+    return custom_endpoint_model if custom_endpoint_model
     return model if feature.blank?
 
     route = Llm::FeatureRouter.resolve(feature: feature, account: account)
@@ -85,7 +87,7 @@ class Captain::BaseTaskService
   def build_chat(context, model:, messages:, **request)
     tools = request.fetch(:tools, [])
     options = Captain::ResponsesConfig.options(model: model, temperature: nil, feature: request[:feature])
-    chat = context.chat(model: model, **options.slice(:protocol))
+    chat = context.chat(model: model, **model_lookup_options, **options.slice(:protocol))
     chat.with_thinking(**options[:thinking]) if options[:thinking]
     system_msg = messages.find { |m| m[:role] == 'system' }
     chat.with_instructions(system_msg[:content]) if system_msg

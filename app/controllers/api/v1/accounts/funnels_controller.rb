@@ -29,6 +29,6 @@ class Api::V1::Accounts::FunnelsController < Api::V1::Accounts::BaseController
   end
 
   def funnel_params
-    params.require(:funnel).permit(:name, stages_attributes: [:id, :name, :color, :stage_type, :position, :_destroy])
+    params.require(:funnel).permit(:name, lead_inbox_ids: [], stages_attributes: [:id, :name, :color, :stage_type, :position, :_destroy])
   end
 end

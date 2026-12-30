@@ -16,7 +16,9 @@
       "STAGE_COLOR": "Cor da etapa",
       "STAGE_TYPE": "Tipo da etapa",
       "DELETE": "Excluir funil",
-      "DELETE_CONFIRM": "Excluir este funil?"
+      "DELETE_CONFIRM": "Excluir este funil?",
+      "LEAD_INBOXES": "Captar leads destas caixas de entrada",
+      "LEAD_INBOXES_HELP": "Uma nova conversa nelas abre um negócio na primeira etapa, se o contato ainda não tiver um em andamento."
     },
     "STAGE_TYPES": {
       "OPEN": "Em andamento",
@@ -35,7 +37,11 @@
       "STAGE": "Etapa",
       "ASSIGNEE": "Responsável",
       "UNASSIGNED": "Sem responsável",
-      "DELETE": "Excluir negócio"
+      "DELETE": "Excluir negócio",
+      "NONE": "Este contato não tem negócios.",
+      "SIDEBAR_TITLE": "Negócios",
+      "HISTORY": "Histórico",
+      "AUTOMATIC": "Automático"
     },
     "ADMISSION": {
       "NAME": "Captação de alunos",

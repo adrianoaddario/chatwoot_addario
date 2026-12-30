@@ -88,15 +88,23 @@ const reloadStages = stageIds =>
   ).catch(showError);
 
 const moveDeal = async (stage, event) => {
-  if (!event.added) return;
+  const change = event.added || event.moved;
+  if (!change) return;
 
-  const deal = event.added.element;
+  const deal = change.element;
   const previousStageId = deal.funnel_stage_id;
-  columns[stage.id].count += 1;
-  columns[previousStageId].count -= 1;
-  deal.funnel_stage_id = stage.id;
+  if (event.added) {
+    columns[stage.id].count += 1;
+    columns[previousStageId].count -= 1;
+    deal.funnel_stage_id = stage.id;
+  }
   try {
-    await DealsAPI.update(deal.id, { deal: { funnel_stage_id: stage.id } });
+    await DealsAPI.update(deal.id, {
+      deal: {
+        funnel_stage_id: stage.id,
+        after_deal_id: columns[stage.id].deals[change.newIndex - 1]?.id || null,
+      },
+    });
   } catch (error) {
     showError(error);
     await reloadStages([stage.id, previousStageId]);
@@ -156,7 +164,7 @@ onMounted(() => fetchFunnels());
           sm
           icon="i-lucide-plus"
           :label="t('CRM.DEAL.NEW')"
-          @click="dealDialog.open({ stageId: funnel.stages[0].id })"
+          @click="dealDialog.open({ funnelId: funnel.id })"
         />
       </div>
     </header>
@@ -250,7 +258,7 @@ onMounted(() => fetchFunnels());
     <DealDialog
       v-if="funnel"
       ref="dealDialog"
-      :stages="funnel.stages"
+      :funnels="funnels"
       @saved="reloadStages"
     />
   </section>

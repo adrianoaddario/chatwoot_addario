@@ -1393,6 +1393,17 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_29_230929) do
     t.index ["source_provider"], name: "index_data_imports_on_source_provider"
   end
 
+  create_table "deal_stage_changes", force: :cascade do |t|
+    t.bigint "deal_id", null: false
+    t.bigint "user_id"
+    t.bigint "from_stage_id"
+    t.bigint "to_stage_id", null: false
+    t.string "from_stage_name"
+    t.string "to_stage_name", null: false
+    t.datetime "created_at", null: false
+    t.index ["deal_id", "created_at"], name: "index_deal_stage_changes_on_deal_id_and_created_at"
+  end
+
   create_table "deals", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "funnel_stage_id", null: false
@@ -1400,12 +1411,13 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_29_230929) do
     t.bigint "assignee_id"
     t.string "title", null: false
     t.decimal "value", precision: 12, scale: 2
+    t.float "position", default: 0.0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_deals_on_account_id"
     t.index ["assignee_id"], name: "index_deals_on_assignee_id"
     t.index ["contact_id"], name: "index_deals_on_contact_id"
-    t.index ["funnel_stage_id", "updated_at"], name: "index_deals_on_funnel_stage_id_and_updated_at"
+    t.index ["funnel_stage_id", "position"], name: "index_deals_on_funnel_stage_id_and_position"
   end
 
   create_table "email_templates", force: :cascade do |t|
@@ -1445,6 +1457,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_29_230929) do
   create_table "funnels", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.string "name", null: false
+    t.bigint "lead_inbox_ids", default: [], null: false, array: true
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id", "name"], name: "index_funnels_on_account_id_and_name", unique: true

@@ -3,6 +3,10 @@ class DealPolicy < ApplicationPolicy
     @account_user.administrator? || @account_user.agent?
   end
 
+  def show?
+    index?
+  end
+
   def create?
     index?
   end

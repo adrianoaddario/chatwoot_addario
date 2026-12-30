@@ -11,8 +11,8 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 
-defineProps({
-  stages: { type: Array, required: true },
+const props = defineProps({
+  funnels: { type: Array, required: true },
 });
 
 const emit = defineEmits(['saved']);
@@ -31,22 +31,49 @@ const contact = ref(null);
 const search = ref('');
 const results = ref([]);
 const isSaving = ref(false);
+const history = ref([]);
+
+const stages = computed(
+  () =>
+    props.funnels.find(funnel => funnel.id === form.value.funnelId)?.stages ||
+    []
+);
+
+const selectFunnel = funnelId => {
+  form.value.funnelId = funnelId;
+  form.value.stageId = stages.value[0]?.id;
+};
+
+const loadHistory = async dealId => {
+  try {
+    const { data } = await DealsAPI.show(dealId);
+    if (dealId === form.value.id) history.value = data.stage_changes;
+  } catch (error) {
+    useAlert(t('CRM.ERROR'));
+  }
+};
+
+const formatDate = timestamp => new Date(timestamp * 1000).toLocaleString();
 
 const isValid = computed(
   () => Boolean(form.value.title?.trim()) && Boolean(contact.value)
 );
 
-const open = ({ deal, stageId }) => {
+const open = ({ deal, stageId, funnelId, contact: initialContact }) => {
   store.dispatch('agents/get');
   form.value = {
     id: deal?.id,
     title: deal?.title || '',
     value: deal?.value ?? '',
+    funnelId: deal?.funnel_id || funnelId || props.funnels[0]?.id,
     stageId: deal?.funnel_stage_id || stageId,
     previousStageId: deal?.funnel_stage_id,
     assigneeId: deal?.assignee_id || null,
   };
-  contact.value = deal?.contact || null;
+  form.value.stageId ||= stages.value[0]?.id;
+  contact.value = deal?.contact || initialContact || null;
+  history.value = [];
+  if (deal) loadHistory(deal.id);
   search.value = '';
   results.value = [];
   dialogRef.value.open();
@@ -164,6 +191,18 @@ defineExpose({ open });
         min="0"
         :label="t('CRM.DEAL.VALUE')"
       />
+      <label v-if="funnels.length > 1" class="text-sm text-n-slate-12">
+        {{ t('CRM.FUNNEL.NAME') }}
+        <select
+          :value="form.funnelId"
+          class="!mb-0"
+          @change="selectFunnel(Number($event.target.value))"
+        >
+          <option v-for="item in funnels" :key="item.id" :value="item.id">
+            {{ item.name }}
+          </option>
+        </select>
+      </label>
       <label class="text-sm text-n-slate-12">
         {{ t('CRM.DEAL.STAGE') }}
         <select v-model="form.stageId" class="!mb-0">
@@ -181,6 +220,28 @@ defineExpose({ open });
           </option>
         </select>
       </label>
+      <div v-if="history.length" class="flex flex-col gap-1">
+        <span class="text-sm font-medium text-n-slate-12">
+          {{ t('CRM.DEAL.HISTORY') }}
+        </span>
+        <ul class="m-0 overflow-y-auto list-none max-h-32">
+          <li
+            v-for="change in history"
+            :key="change.id"
+            class="text-xs text-n-slate-11"
+          >
+            {{
+              [
+                formatDate(change.created_at),
+                [change.from_stage_name, change.to_stage_name]
+                  .filter(Boolean)
+                  .join(' → '),
+                change.user_name || t('CRM.DEAL.AUTOMATIC'),
+              ].join(' · ')
+            }}
+          </li>
+        </ul>
+      </div>
       <Button
         v-if="form.id && isAdmin"
         link

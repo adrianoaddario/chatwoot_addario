@@ -6,6 +6,10 @@ class DealsAPI extends ApiClient {
     super('deals', { accountScoped: true });
   }
 
+  getByContact(contactId) {
+    return axios.get(this.url, { params: { contact_id: contactId } });
+  }
+
   getByStage(stageId, page = 1) {
     return axios.get(this.url, {
       params: { funnel_stage_id: stageId, page },

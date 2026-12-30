@@ -70,4 +70,32 @@ RSpec.describe 'Deals API', type: :request do
 
     expect(deal.reload.contact).to eq(base_contact)
   end
+
+  it 'records who moved the deal between stages' do
+    next_stage = create(:funnel_stage, funnel: funnel, name: 'Contacted', position: 1)
+
+    patch "#{url}/#{deal.id}", params: { deal: { funnel_stage_id: next_stage.id } }, headers: agent.create_new_auth_token, as: :json
+    get "#{url}/#{deal.id}", headers: agent.create_new_auth_token, as: :json
+
+    expect(response.parsed_body['stage_changes'].pluck('from_stage_name', 'to_stage_name', 'user_name'))
+      .to eq([[nil, 'Lead', nil], ['Lead', 'Contacted', agent.available_name]])
+  end
+
+  it 'places a dropped card below the given deal' do
+    lower = create(:deal, account: account, funnel_stage: stage)
+    upper = create(:deal, account: account, funnel_stage: stage)
+
+    patch "#{url}/#{deal.id}", params: { deal: { after_deal_id: upper.id } }, headers: agent.create_new_auth_token, as: :json
+
+    expect(Deal.where(funnel_stage: stage).ordered).to eq([upper, deal, lower])
+  end
+
+  it 'lists the deals of a contact' do
+    deal
+    create(:deal, account: account, funnel_stage: stage)
+
+    get url, params: { contact_id: contact.id }, headers: agent.create_new_auth_token
+
+    expect(response.parsed_body['payload'].pluck('id')).to eq([deal.id])
+  end
 end

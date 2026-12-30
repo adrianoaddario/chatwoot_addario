@@ -1,9 +1,10 @@
 <script setup>
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Draggable from 'vuedraggable';
 import FunnelsAPI from 'dashboard/api/funnels';
 import { useAlert } from 'dashboard/composables';
+import { useMapGetter, useStore } from 'dashboard/composables/store';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -11,12 +12,15 @@ import { DEFAULT_STAGE_COLOR, MAX_STAGES, STAGE_TYPES } from './constants';
 
 const emit = defineEmits(['saved']);
 const { t } = useI18n();
+const store = useStore();
+const inboxes = useMapGetter('inboxes/getInboxes');
 
 const dialogRef = ref(null);
 const funnelId = ref(null);
 const name = ref('');
 const stages = ref([]);
 const removedIds = ref([]);
+const leadInboxIds = ref([]);
 const isSaving = ref(false);
 let nextKey = 0;
 
@@ -36,6 +40,7 @@ const open = funnel => {
   name.value = funnel?.name || '';
   stages.value = funnel ? funnel.stages.map(buildStage) : [buildStage()];
   removedIds.value = [];
+  leadInboxIds.value = [...(funnel?.lead_inbox_ids || [])];
   dialogRef.value.open();
 };
 
@@ -58,6 +63,8 @@ const save = async () => {
   const payload = {
     funnel: {
       name: name.value.trim(),
+      // A blank entry keeps the key in the request when every inbox is unchecked.
+      lead_inbox_ids: leadInboxIds.value.length ? leadInboxIds.value : [''],
       stages_attributes: [...kept, ...removed],
     },
   };
@@ -75,6 +82,8 @@ const save = async () => {
     isSaving.value = false;
   }
 };
+
+onMounted(() => store.dispatch('inboxes/get'));
 
 defineExpose({ open });
 </script>
@@ -151,6 +160,22 @@ defineExpose({ open });
         :disabled="stages.length >= MAX_STAGES"
         @click="addStage"
       />
+      <fieldset v-if="inboxes.length" class="flex flex-col gap-1">
+        <legend class="text-sm font-medium text-n-slate-12">
+          {{ t('CRM.FUNNEL.LEAD_INBOXES') }}
+        </legend>
+        <p class="mb-1 text-xs text-n-slate-11">
+          {{ t('CRM.FUNNEL.LEAD_INBOXES_HELP') }}
+        </p>
+        <label
+          v-for="inbox in inboxes"
+          :key="inbox.id"
+          class="flex items-center gap-2 text-sm text-n-slate-12"
+        >
+          <input v-model="leadInboxIds" type="checkbox" :value="inbox.id" />
+          {{ inbox.name }}
+        </label>
+      </fieldset>
     </div>
   </Dialog>
 </template>

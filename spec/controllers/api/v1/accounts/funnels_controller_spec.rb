@@ -76,4 +76,12 @@ RSpec.describe 'Funnels API', type: :request do
     expect(response).to have_http_status(:success)
     expect(account.funnels).to be_empty
   end
+
+  it 'turns off lead capture when no inbox is selected' do
+    funnel = create(:funnel, account: account, lead_inbox_ids: [create(:inbox, account: account).id])
+
+    patch "#{url}/#{funnel.id}", params: { funnel: { lead_inbox_ids: [''] } }, headers: admin.create_new_auth_token, as: :json
+
+    expect(funnel.reload.lead_inbox_ids).to eq([])
+  end
 end

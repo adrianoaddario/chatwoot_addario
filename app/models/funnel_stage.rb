@@ -1,6 +1,6 @@
 class FunnelStage < ApplicationRecord
   belongs_to :funnel, inverse_of: :stages
-  has_many :deals, dependent: :delete_all
+  has_many :deals, dependent: :destroy
 
   enum :stage_type, { open: 0, won: 1, lost: 2 }, validate: true
 

@@ -17,6 +17,7 @@ import ConversationParticipant from './ConversationParticipant.vue';
 import ContactInfo from './contact/ContactInfo.vue';
 import UnverifiedVisitorBadge from 'dashboard/components-next/Conversation/UnverifiedVisitorBadge.vue';
 import ContactNotes from './contact/ContactNotes.vue';
+import ContactDeals from 'dashboard/components-next/CRM/ContactDeals.vue';
 import ConversationInfo from './ConversationInfo.vue';
 import CustomAttributes from './customAttributes/CustomAttributes.vue';
 import SharedFiles from './SharedFiles.vue';
@@ -326,6 +327,21 @@ onMounted(() => {
                 v-if="isContactSidebarItemOpen('is_stripe_customer_open')"
                 :conversation-id="conversationId"
                 :contact-email="contact.email"
+              />
+            </AccordionItem>
+          </div>
+          <div v-else-if="element.name === 'crm_deals'">
+            <AccordionItem
+              :title="$t('CRM.DEAL.SIDEBAR_TITLE')"
+              :is-open="isContactSidebarItemOpen('is_crm_deals_open')"
+              compact
+              @toggle="
+                value => toggleSidebarUIState('is_crm_deals_open', value)
+              "
+            >
+              <ContactDeals
+                v-if="isContactSidebarItemOpen('is_crm_deals_open')"
+                :contact="contact"
               />
             </AccordionItem>
           </div>

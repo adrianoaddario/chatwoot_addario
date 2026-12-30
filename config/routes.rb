@@ -397,6 +397,8 @@ Rails.application.routes.draw do
               patch :update
             end
           end
+          resources :funnels, only: [:index, :create, :update, :destroy]
+          resources :deals, only: [:index, :show, :create, :update, :destroy]
           resources :labels, only: [:index, :show, :create, :update, :destroy]
 
           resources :notifications, only: [:index, :update, :destroy] do

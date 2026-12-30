@@ -1,0 +1,60 @@
+{
+  "CRM": {
+    "HEADER": "CRM",
+    "SAVE": "Salvar",
+    "ERROR": "Algo deu errado. Tente novamente.",
+    "EMPTY": "Nenhum funil criado ainda.",
+    "LOAD_MORE": "Carregar mais",
+    "FUNNEL": {
+      "NEW": "Novo funil",
+      "EDIT": "Editar funil",
+      "NAME": "Nome do funil",
+      "STAGES": "Etapas",
+      "ADD_STAGE": "Adicionar etapa",
+      "REMOVE_STAGE": "Remover etapa",
+      "STAGE_NAME": "Nome da etapa",
+      "STAGE_COLOR": "Cor da etapa",
+      "STAGE_TYPE": "Tipo da etapa",
+      "DELETE": "Excluir funil",
+      "DELETE_CONFIRM": "Excluir este funil?",
+      "LEAD_INBOXES": "Captar leads destas caixas de entrada",
+      "LEAD_INBOXES_HELP": "Uma nova conversa nelas abre um negócio na primeira etapa, se o contato ainda não tiver um em andamento."
+    },
+    "STAGE_TYPES": {
+      "OPEN": "Em andamento",
+      "WON": "Matriculado",
+      "LOST": "Perdido"
+    },
+    "DEAL": {
+      "NEW": "Novo negócio",
+      "EDIT": "Editar negócio",
+      "TITLE": "Título",
+      "TITLE_PLACEHOLDER": "Ex.: Enfermagem - EAD",
+      "CONTACT": "Contato",
+      "SEARCH_CONTACT": "Buscar por nome, telefone ou e-mail",
+      "CHANGE_CONTACT": "Trocar",
+      "VALUE": "Valor",
+      "STAGE": "Etapa",
+      "ASSIGNEE": "Responsável",
+      "UNASSIGNED": "Sem responsável",
+      "DELETE": "Excluir negócio",
+      "NONE": "Este contato não tem negócios.",
+      "SIDEBAR_TITLE": "Negócios",
+      "HISTORY": "Histórico",
+      "AUTOMATIC": "Automático"
+    },
+    "ADMISSION": {
+      "NAME": "Captação de alunos",
+      "CREATE": "Criar funil de matrícula",
+      "STAGES": {
+        "LEAD": "Lead",
+        "CONTACTED": "Contato feito",
+        "QUALIFIED": "Interesse qualificado",
+        "APPLIED": "Inscrição",
+        "DOCUMENTS": "Documentação",
+        "ENROLLED": "Matriculado",
+        "LOST": "Perdido"
+      }
+    }
+  }
+}

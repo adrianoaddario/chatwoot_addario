@@ -1,0 +1,60 @@
+{
+  "CRM": {
+    "HEADER": "CRM",
+    "SAVE": "Save",
+    "ERROR": "Something went wrong. Please try again.",
+    "EMPTY": "No funnel yet.",
+    "LOAD_MORE": "Load more",
+    "FUNNEL": {
+      "NEW": "New funnel",
+      "EDIT": "Edit funnel",
+      "NAME": "Funnel name",
+      "STAGES": "Stages",
+      "ADD_STAGE": "Add stage",
+      "REMOVE_STAGE": "Remove stage",
+      "STAGE_NAME": "Stage name",
+      "STAGE_COLOR": "Stage color",
+      "STAGE_TYPE": "Stage type",
+      "DELETE": "Delete funnel",
+      "DELETE_CONFIRM": "Delete this funnel?",
+      "LEAD_INBOXES": "Capture leads from these inboxes",
+      "LEAD_INBOXES_HELP": "A new conversation in them opens a deal in the first stage, unless the contact already has one in progress."
+    },
+    "STAGE_TYPES": {
+      "OPEN": "In progress",
+      "WON": "Enrolled",
+      "LOST": "Lost"
+    },
+    "DEAL": {
+      "NEW": "New deal",
+      "EDIT": "Edit deal",
+      "TITLE": "Title",
+      "TITLE_PLACEHOLDER": "e.g. Nursing - distance learning",
+      "CONTACT": "Contact",
+      "SEARCH_CONTACT": "Search by name, phone or email",
+      "CHANGE_CONTACT": "Change",
+      "VALUE": "Value",
+      "STAGE": "Stage",
+      "ASSIGNEE": "Owner",
+      "UNASSIGNED": "Unassigned",
+      "DELETE": "Delete deal",
+      "NONE": "No deals for this contact.",
+      "SIDEBAR_TITLE": "Deals",
+      "HISTORY": "History",
+      "AUTOMATIC": "Automatic"
+    },
+    "ADMISSION": {
+      "NAME": "Student admissions",
+      "CREATE": "Create admissions funnel",
+      "STAGES": {
+        "LEAD": "Lead",
+        "CONTACTED": "Contacted",
+        "QUALIFIED": "Qualified",
+        "APPLIED": "Application",
+        "DOCUMENTS": "Documents",
+        "ENROLLED": "Enrolled",
+        "LOST": "Lost"
+      }
+    }
+  }
+}

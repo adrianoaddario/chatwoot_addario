@@ -30,6 +30,36 @@ RSpec.describe Captain::BaseTaskService do
     allow(Integrations::Openai::KeyValidator).to receive(:valid?).and_return(true)
   end
 
+  describe 'a provider other than OpenAI' do
+    let(:completions_url) { 'https://openrouter.ai/api/v1/chat/completions' }
+    let(:rewrite_service) do
+      Captain::RewriteService.new(account: account, content: 'helo', operation: 'fix_spelling_grammar',
+                                  conversation_display_id: conversation.display_id)
+    end
+
+    before do
+      create(:installation_config, name: 'CAPTAIN_OPEN_AI_ENDPOINT', value: 'https://openrouter.ai/api')
+      create(:installation_config, name: 'CAPTAIN_OPEN_AI_MODEL', value: 'vendor/some-model:free')
+      stub_request(:post, completions_url).to_return(
+        status: 200,
+        headers: { 'Content-Type' => 'application/json' },
+        body: { model: 'vendor/some-model:free', choices: [{ message: { role: 'assistant', content: 'hello' } }] }.to_json
+      )
+    end
+
+    it 'sends the configured model and a system message to that provider' do
+      result = rewrite_service.perform
+      expect(result[:error]).to be_nil
+      expect(result[:message]).to eq('hello')
+      expect(
+        a_request(:post, completions_url).with do |request|
+          body = JSON.parse(request.body)
+          body['model'] == 'vendor/some-model:free' && body['messages'].first['role'] == 'system'
+        end
+      ).to have_been_made.once
+    end
+  end
+
   describe '#perform' do
     it 'returns the expected result' do
       result = service.perform

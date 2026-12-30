@@ -24,6 +24,8 @@ module Llm::Config
       context = RubyLLM.context do |config|
         config.openai_api_key = api_key
         config.openai_api_base = api_base
+        # OpenAI-compatible providers understand the `system` role, not always OpenAI's `developer` one.
+        config.openai_use_system_role = true unless Llm::FeatureRouter.standard_openai_endpoint?
       end
 
       yield context
